@@ -201,34 +201,75 @@ function opener(c) {
 }
 const quick = c => { const q = []; if (c.topics.includes('Sleep')) q.push('What’s keeping me up'); if (c.topics.length) q.push(c.topics[0]); q.push('Something else'); return [...new Set(q)].slice(0, 3) }
 
+const HI = 'Hi there! I’m here to help. It’s great that you reached out. Let’s start by exploring what’s been on your mind. Can you tell me more about what’s been causing you to feel overwhelmed?'
+// demo history, as in the Figma conversation screen
+const HISTORY = [
+  ['Today', 'Exam stress and sleep', [['me', 'Hey there!'], ['ai', HI], ['me', 'Exams start in three weeks and I can’t switch my brain off at night.'], ['ai', 'That sounds exhausting. A racing mind at night is really common before exams. Would it help to try a short wind-down routine tonight, or talk first about what worries you most?']]],
+  ['Yesterday', 'Feeling overwhelmed at school', [['me', 'Hey there!'], ['ai', HI], ['me', 'Too many assignments at once.'], ['ai', 'Let’s break it down together. Which one is due first?']]],
+  ['Yesterday', 'Breathing exercise', [['me', 'Can you guide me through breathing?'], ['ai', 'Of course. Breathe in for 4, hold for 4, and out for 6. Let’s do five rounds together.']]],
+  ['Yesterday', 'Talking to my parents', [['me', 'How do I tell my parents I’m struggling?'], ['ai', 'Starting small helps. Would you like to plan the first sentence together?']]],
+  ['Previous', 'Morning motivation', [['me', 'I can’t get out of bed in the morning.'], ['ai', 'Thank you for sharing that. What does a typical morning look like for you right now?']]],
+  ['Previous', 'Journaling prompts', [['me', 'Give me a journaling prompt.'], ['ai', 'Try this: “One thing that went okay today, and why.”']]],
+  ['Previous', 'Weekly check-in', [['me', 'Weekly check-in'], ['ai', 'How would you rate this week from 1 to 10, and what made it that number?']]],
+]
+const reply = t => `Thank you for telling me. Let’s take it slowly. When you think about “${t}”, what’s the part that feels heaviest right now?`
+
 export function Chat() {
   const S0 = loadAnswers()
   const S = S0.done ? S0 : DEMO_ANSWERS // show a personalised demo if the wizard was skipped
   const c = context(S), unsafe = c.safety?.startsWith('Yes')
   const fresh = location.hash.includes('fresh=1')
-  const [msgs, setMsgs] = useState(unsafe ? [['ai', `Before anything else, ${c.name}: you told me you’re having thoughts of hurting yourself right now. Please call Rescue 1122 or the Umang helpline (0311 7786264) and stay with someone you trust. I’m here too, and I’m not going anywhere.`]] : [])
+  const crisis = ['ai', `Before anything else, ${c.name}: you told me you’re having thoughts of hurting yourself right now. Please call Rescue 1122 or the Umang helpline (0311 7786264) and stay with someone you trust. I’m here too, and I’m not going anywhere.`]
+  const [chats, setChats] = useState(() => fresh ? [['Today', 'Getting started', []], ...HISTORY.slice(1)] : HISTORY)
+  const [cur, setCur] = useState(0)
   const [typing, setTyping] = useState(fresh)
   const [qr, setQr] = useState([])
   const [text, setText] = useState('')
+  const [q, setQ] = useState('')
+  const [showSide, setShowSide] = useState(false)
+  const [listening, setListening] = useState(false)
   const box = useRef(null)
+  const msgs = chats[cur][2]
+  const push = (i, m) => setChats(cs => cs.map((ch, k) => k === i ? [ch[0], ch[1], [...ch[2], m]] : ch))
+  const start = () => { // new conversation opens with the personalised greeting
+    setChats(cs => [['Today', 'New chat', unsafe ? [crisis] : []], ...cs]); setCur(0); setShowSide(false); setTyping(true)
+    setTimeout(() => { setTyping(false); setChats(cs => cs.map((ch, k) => k === 0 ? [ch[0], ch[1], [...ch[2], ['ai', opener(c)]]] : ch)); setQr(quick(c)) }, 900)
+  }
   useEffect(() => {
-    const t = setTimeout(() => { setTyping(false); setMsgs(m => [...m, ['ai', opener(c)]]); setQr(quick(c)) }, fresh ? 1100 : 0)
+    if (!fresh) return
+    if (unsafe) push(0, crisis)
+    const t = setTimeout(() => { setTyping(false); push(0, ['ai', opener(c)]); setQr(quick(c)) }, 1100)
     return () => clearTimeout(t)
   }, []) // eslint-disable-line
   useEffect(() => { box.current && (box.current.scrollTop = box.current.scrollHeight) }, [msgs, typing])
   const send = t => {
-    setQr([]); setMsgs(m => [...m, ['me', t]]); setTyping(true)
-    setTimeout(() => { setTyping(false); setMsgs(m => [...m, ['ai', `Thank you for telling me. Let’s take it slowly. When you think about “${t}”, what’s the part that feels heaviest right now?`]]) }, 1200)
+    const i = cur
+    setQr([]); push(i, ['me', t]); setTyping(true)
+    if (chats[i][1] === 'New chat') setChats(cs => cs.map((ch, k) => k === i ? [ch[0], t.slice(0, 28), ch[2]] : ch))
+    setTimeout(() => { setTyping(false); push(i, ['ai', reply(t)]) }, 1200)
+  }
+  const SR = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition)
+  const listen = () => {
+    if (!SR || listening) return
+    const r = new SR(); r.lang = 'en-US'; r.onresult = e => setText(e.results[0][0].transcript); r.onend = () => setListening(false)
+    setListening(true); r.start()
   }
   const knows = [['On your mind', c.topics.join(', ')], ['In your words', c.inOwnWords], ['Last two weeks', [c.lastTwoWeeks, c.impact && `impact ${c.impact}/10`].filter(Boolean).join(' · ')], ['Style', c.style], ['Check-ins', c.checkins], ['Language', c.language], ['Your note', c.extra]].filter(([, v]) => v)
+  const shown = chats.map((ch, i) => [ch, i]).filter(([ch]) => ch[1].toLowerCase().includes(q.toLowerCase()))
   return (
-    <div className="chat-wrap">
+    <div className={`chat-wrap ${showSide ? 'side-open' : ''}`}>
       <aside className="panel side" aria-label="Chat history"><span className="logo" role="img" aria-label="Benzi" />
-        <div style={{ display: 'grid', gap: 8, color: 'var(--muted)' }}><span>+ New Chat</span><span>Search</span><span>Images</span></div>
-        <div><h4>Today</h4><div className="cur">Getting started</div></div>
+        <div className="side-tools">
+          <button type="button" onClick={start}><I.edit s={15} />New Chat</button>
+          <label><I.search s={15} /><span className="sr-only">Search chats</span><input placeholder="Search" value={q} onChange={e => setQ(e.target.value)} /></label>
+          <a href="#/resources"><I.video s={15} />Images</a>
+        </div>
+        {['Today', 'Yesterday', 'Previous'].map(day => { const list = shown.filter(([ch]) => ch[0] === day); return list.length ? <div key={day}><h4>{day}</h4>{list.map(([ch, i]) => <button key={i} type="button" className={`hist ${i === cur ? 'cur' : ''}`} aria-current={i === cur} onClick={() => { setCur(i); setQr([]); setShowSide(false) }}><I.chat s={14} />{ch[1]}</button>)}</div> : null })}
+        {!shown.length && <p className="muted">No chats match “{q}”.</p>}
         <div className="side-me"><i>{c.name[0].toUpperCase()}</i><span>{`${S.first} ${S.last}`.trim()}<br /><span style={{ opacity: .8 }}>{S.email}</span></span></div>
       </aside>
       <section className="panel convo" aria-label="Conversation with Benzi">
+        <button type="button" className="btn secondary sm hist-btn" aria-expanded={showSide} onClick={() => setShowSide(!showSide)}><I.chat s={16} />{showSide ? 'Hide history' : 'Chat history'}</button>
         <div className="ctx"><b>Benzi is using your setup:</b>{[...c.topics.slice(0, 3), c.style, c.language].filter(Boolean).map(t => <span className="tag" key={t}>{t}</span>)}</div>
         <details className="knows"><summary>What Benzi knows <I.chev s={16} /></summary>
           <div className="body"><dl>{knows.map(([l, v]) => <div key={l}><dt>{l}</dt><dd>{v}</dd></div>)}</dl>
@@ -239,7 +280,11 @@ export function Chat() {
           {typing && <div className="typing" aria-label="Benzi is typing"><i /><i /><i /></div>}
         </div>
         <div className="quick">{qr.map(t => <button key={t} type="button" className="chip" onClick={() => send(t)}>{t}</button>)}</div>
-        <form className="compose" onSubmit={e => { e.preventDefault(); const v = text.trim(); if (v) { setText(''); send(v) } }}><label htmlFor="say" className="sr-only">Message Benzi</label><input id="say" placeholder="Ask anything" autoComplete="off" value={text} onChange={e => setText(e.target.value)} /><button aria-label="Send"><I.send s={18} /></button></form>
+        <form className="compose" onSubmit={e => { e.preventDefault(); const v = text.trim(); if (v) { setText(''); send(v) } }}>
+          <button type="button" className="plain" aria-label="New chat" onClick={start}><I.plus s={18} /></button>
+          <label htmlFor="say" className="sr-only">Message Benzi</label><input id="say" placeholder={listening ? 'Listening…' : 'Ask anything'} autoComplete="off" value={text} onChange={e => setText(e.target.value)} />
+          {SR && <button type="button" className={`plain ${listening ? 'on' : ''}`} aria-label="Speak your message" aria-pressed={listening} onClick={listen}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg></button>}
+          <button aria-label="Send"><I.send s={18} /></button></form>
         <div className="foot"><i>Therapeutic</i> Services for High-Need Teenagers</div>
       </section>
     </div>

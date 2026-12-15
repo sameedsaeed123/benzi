@@ -333,3 +333,16 @@ tbody tr:hover td{background:#fbf9f6}
 .dash-main .g2>.g2{grid-template-columns:1fr 1fr}
 @media (max-width:900px){.feedback,.doc-hero{grid-template-columns:1fr}.doc-hero .photo{height:200px;justify-self:center;width:200px}.float-pill{left:4%}.aplan.pop{transform:none}}
 @media (max-width:560px){.doc-head{grid-template-columns:auto 1fr}.doc-btns{grid-column:1/-1;grid-template-columns:1fr 1fr}.hide-sm{display:none}}
+/* AI chat: history + compose extras */
+.side-tools{display:grid;gap:4px}
+.side-tools>*{display:flex;align-items:center;gap:8px;background:none;border:0;padding:6px 4px;color:var(--muted);font:inherit;text-decoration:none;cursor:pointer;border-radius:6px}
+.side-tools>button:hover,.side-tools>a:hover{color:var(--teal);background:rgba(23,97,91,.06)}
+.side-tools input{border:0;background:none;outline:0;font:inherit;width:100%;min-width:0}
+.hist{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;padding:7px 10px;border-radius:8px;color:var(--ink);font:inherit;font-size:13px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist:hover{background:rgba(23,97,91,.07)}
+.hist.cur{background:var(--teal);color:#fff;font-weight:600}
+.side .side-me{margin-top:auto}
+.compose .plain{background:none;color:var(--teal);width:34px;height:34px;flex:none}
+.compose .plain.on{background:var(--mint);color:var(--teal)}
+.hist-btn{display:none;margin:12px 16px 0;align-self:flex-start}
+@media (max-width:860px){.hist-btn{display:inline-flex}.chat-wrap.side-open .side{display:flex;min-height:0}}
