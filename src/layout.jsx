@@ -1,23 +1,52 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { I, Link, getUser, signOut } from './ui.jsx'
 
-const PUBLIC = [['Home', '/'], ['Doctors', '/patient/doctors'], ['About Us', '/about'], ['Meditation Counselor', '/counselor'], ['Resources', '/resources'], ['Subscription', '/subscription'], ['FAQs', '/faqs'], ['Contact Us', '/contact']]
+const PUBLIC = [['Home', '/', 'home'], ['Doctors', '/patient/doctors', 'users'], ['About Us', '/about', 'info'], ['Meditation Counselor', '/counselor', 'benzi'], ['Resources', '/resources', 'report'], ['Subscription', '/subscription', 'crown'], ['FAQs', '/faqs', 'help'], ['Contact Us', '/contact', 'mail']]
+
+// shared off-canvas behaviour: Escape closes, page scroll locked, focus moves in and back out
+export function useDrawer(open, setOpen, firstRef, returnRef) {
+  useEffect(() => {
+    if (!open) return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    firstRef.current?.focus()
+    const onKey = e => e.key === 'Escape' && setOpen(false)
+    addEventListener('keydown', onKey)
+    const back = returnRef.current
+    return () => { document.body.style.overflow = prev; removeEventListener('keydown', onKey); back?.focus({ preventScroll: true }) }
+  }, [open]) // eslint-disable-line
+}
 
 export function Header({ path }) {
   const user = getUser()
   const [open, setOpen] = useState(false)
+  const closeRef = useRef(null), burgerRef = useRef(null)
   useEffect(() => setOpen(false), [path])
+  useDrawer(open, setOpen, closeRef, burgerRef)
+  const go = () => setOpen(false)
   return (
     <>
       <div className="topbar"><div><span><I.phone s={14} />+123 456789</span><span><I.mail s={14} />Benzi@gmail.com</span></div>{!user && <Link to="/auth">Login/Signup</Link>}</div>
-      <header className={`nav ${open ? 'open' : ''}`}>
+      <header className="nav">
         <Link className="logo" to="/" aria-label="Benzi home" />
-        <ul id="site-links">{PUBLIC.map(([l, to]) => <li key={l}><Link to={to} aria-current={path === to ? 'page' : undefined}>{l}</Link></li>)}</ul>
+        <ul>{PUBLIC.map(([l, to]) => <li key={l}><Link to={to} aria-current={path === to ? 'page' : undefined}>{l}</Link></li>)}</ul>
         {user
           ? <div className="me on"><span className="bell" aria-label="4 notifications"><I.bell s={24} /><b>4</b></span><Link to={'/' + user.role + '/profile'} className="who"><i>{user.name[0]}</i><span><strong>{user.name.toUpperCase()}</strong><small>{user.email}</small></span></Link></div>
           : <Link className="trial" to="/register">Free Trial</Link>}
-        <button type="button" className="burger" aria-expanded={open} aria-controls="site-links" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>{open ? <I.close s={24} /> : <I.menu s={24} />}</button>
+        <button ref={burgerRef} type="button" className="burger" aria-expanded={open} aria-controls="site-drawer" aria-label="Open menu" onClick={() => setOpen(true)}><I.menu s={24} /></button>
       </header>
+      <div className={`drawer-scrim ${open ? 'on' : ''}`} onClick={go} aria-hidden="true" />
+      <aside id="site-drawer" className={`drawer ${open ? 'on' : ''}`} role="dialog" aria-modal="true" aria-label="Site menu" inert={!open}>
+        <div className="drawer-head"><Link className="logo" to="/" aria-label="Benzi home" onClick={go} /><button ref={closeRef} type="button" className="drawer-x" aria-label="Close menu" onClick={go}><I.close s={22} /></button></div>
+        {user && <Link to={'/' + user.role} className="drawer-me" onClick={go}><i>{user.name[0]}</i><span><b>{user.full || user.name}</b><small>{user.email}</small></span><I.arrow s={18} /></Link>}
+        <nav aria-label="Main"><ul className="drawer-links">{PUBLIC.map(([l, to, ic], k) => { const Ic = I[ic]; return <li key={l} style={{ '--i': k }}><Link to={to} aria-current={path === to ? 'page' : undefined} onClick={go}><span className="ic"><Ic s={20} /></span>{l}<I.chev s={16} /></Link></li> })}</ul></nav>
+        <div className="drawer-cta">
+          {user
+            ? <><Link className="btn primary" to={'/' + user.role} onClick={go}>My Dashboard</Link><button type="button" className="btn secondary" onClick={() => { go(); signOut() }}><I.out s={18} />Logout</button></>
+            : <><Link className="btn primary" to="/register" onClick={go}>Start Free Trial<I.arrow s={18} /></Link><Link className="btn secondary" to="/login" onClick={go}>Login</Link></>}
+        </div>
+        <div className="drawer-foot"><a href="tel:+123456789"><I.phone s={16} />+123 456789</a><a href="mailto:Benzi@gmail.com"><I.mail s={16} />Benzi@gmail.com</a><p>Need urgent help? Call <a href="tel:1122">1122</a>.</p></div>
+      </aside>
     </>
   )
 }
@@ -64,18 +93,20 @@ export function Dash({ role, path, title, children, wide }) {
   const user = getUser() || { name: 'Fiza' }
   const base = '/' + role
   const [open, setOpen] = useState(false)
+  const closeRef = useRef(null), btnRef = useRef(null)
   useEffect(() => setOpen(false), [path])
+  useDrawer(open && matchMedia('(max-width:1100px)').matches, setOpen, closeRef, btnRef)
   const items = MENUS[role]
   return (
     <div className="dash-page">
       <div className="dash-top">
         {title !== false && <h1 className="welcome">{title || `Welcome ${user.name}!`}</h1>}
-        <button type="button" className="btn secondary dash-burger" aria-expanded={open} aria-controls="dash-menu" onClick={() => setOpen(!open)}><I.menu s={18} />Menu</button>
+        <button ref={btnRef} type="button" className="btn secondary dash-burger" aria-expanded={open} aria-controls="dash-menu" onClick={() => setOpen(!open)}><I.menu s={18} />Menu</button>
       </div>
       <div className={`dash ${wide ? 'wide' : ''}`}>
         <div className="dash-main">{children}</div>
         <nav id="dash-menu" className={`menu ${open ? 'open' : ''}`} aria-label={`${role} menu`}>
-          <button type="button" className="toggle" aria-label="Close menu" onClick={() => setOpen(false)}><I.close s={20} /></button>
+          <button ref={closeRef} type="button" className="toggle" aria-label="Close menu" onClick={() => setOpen(false)}><I.close s={20} /></button>
           {role === 'admin' && <div className="menu-me"><span>B</span>Benzi Admin</div>}
           {items.map(([l, to, Ic]) => {
             const href = base + to
@@ -85,7 +116,7 @@ export function Dash({ role, path, title, children, wide }) {
           <div className="goal"><span className="bulb"><svg width="26" height="26" viewBox="0 0 24 24" fill="#f5d547" stroke="#0b0c0d" strokeWidth="1.2" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z" /></svg></span><h6>{TIPS[role][0]}</h6><p>{TIPS[role][1]}</p></div>
           <a href="#/" className="out" onClick={e => { e.preventDefault(); signOut() }}><I.out s={24} />Logout</a>
         </nav>
-        {open && <button type="button" className="scrim" aria-label="Close menu" onClick={() => setOpen(false)} />}
+        <div className={`scrim ${open ? 'on' : ''}`} aria-hidden="true" onClick={() => setOpen(false)} />
       </div>
     </div>
   )

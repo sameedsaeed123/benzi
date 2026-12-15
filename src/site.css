@@ -451,3 +451,40 @@ a,button{-webkit-tap-highlight-color:transparent}
   .tabs.sm button{padding-inline:14px}
   .pager button{min-width:40px;min-height:40px}
 }
+/* ===== off-canvas drawers ===== */
+.drawer,.drawer-scrim{display:none}
+@media (max-width:1100px){
+  .drawer-scrim{display:block;position:fixed;inset:0;z-index:60;background:rgba(9,30,28,.45);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .3s ease}
+  .drawer-scrim.on{opacity:1;pointer-events:auto}
+  .drawer{display:flex;flex-direction:column;position:fixed;top:0;right:0;bottom:0;z-index:61;width:min(360px,88vw);background:var(--cream);border-radius:22px 0 0 22px;box-shadow:-24px 0 60px rgba(9,30,28,.25);padding:18px 18px calc(18px + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;transform:translateX(104%);visibility:hidden;transition:transform .42s cubic-bezier(.22,1,.36,1),visibility 0s linear .42s}
+  .drawer.on{transform:none;visibility:visible;transition:transform .42s cubic-bezier(.22,1,.36,1),visibility 0s}
+  .drawer-head{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 14px;border-bottom:1px solid #ece7df}
+  .drawer-head .logo{width:120px;height:30px}
+  .drawer-x{width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:var(--teal);display:grid;place-items:center;box-shadow:0 2px 10px rgba(0,0,0,.08);cursor:pointer;transition:transform .2s}
+  .drawer-x:active{transform:scale(.92)}
+  .drawer-me{display:flex;align-items:center;gap:12px;margin-top:16px;padding:12px 14px;border-radius:14px;background:var(--teal);color:#fff;text-decoration:none}
+  .drawer-me i{width:40px;height:40px;flex:none;border-radius:50%;background:var(--cream);color:var(--teal);display:grid;place-items:center;font:700 16px var(--display);font-style:normal}
+  .drawer-me span{flex:1;min-width:0;display:grid;line-height:1.3}.drawer-me small{opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .drawer-links{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:4px}
+  .drawer-links a{display:flex;align-items:center;gap:14px;min-height:52px;padding:6px 12px 6px 8px;border-radius:14px;color:var(--ink);text-decoration:none;font:500 16px var(--body);transition:background .2s,color .2s}
+  .drawer-links a>svg:last-child{margin-left:auto;transform:rotate(-90deg);opacity:.35}
+  .drawer-links .ic{width:38px;height:38px;flex:none;border-radius:12px;display:grid;place-items:center;background:#fff;color:var(--teal);box-shadow:0 1px 0 #ece7df}
+  .drawer-links a:hover,.drawer-links a:focus-visible{background:rgba(23,97,91,.07)}
+  .drawer-links a[aria-current="page"]{background:var(--teal);color:#fff;font-weight:600}
+  .drawer-links a[aria-current="page"] .ic{background:rgba(255,255,255,.16);color:#fff;box-shadow:none}
+  .drawer-links a[aria-current="page"]>svg:last-child{opacity:.8}
+  .drawer.on .drawer-links li{animation:drawerIn .45s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(60ms + var(--i) * 35ms)}
+  .drawer-cta{display:grid;gap:10px;margin-top:18px}.drawer-cta .btn{justify-content:center;min-height:48px;width:100%}
+  .drawer-foot{margin-top:auto;padding-top:18px;border-top:1px solid #ece7df;display:grid;gap:10px;font-size:14px}
+  .drawer-foot a{display:flex;align-items:center;gap:10px;color:var(--teal);text-decoration:none}
+  .drawer-foot p{margin:4px 0 0;color:var(--muted)}.drawer-foot p a{display:inline;font-weight:600}
+  /* dashboard drawer: fade the scrim instead of popping it in */
+  .scrim{display:block;opacity:0;pointer-events:none;transition:opacity .3s ease;background:rgba(9,30,28,.45);backdrop-filter:blur(3px)}
+  .scrim.on{opacity:1;pointer-events:auto}
+  .dash .menu{transition:transform .42s cubic-bezier(.22,1,.36,1);box-shadow:-24px 0 60px rgba(9,30,28,.25);padding-bottom:calc(24px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+  .dash .menu .toggle{width:44px;height:44px;border-radius:50%;background:rgba(251,246,240,.12);place-items:center}
+  .burger{width:44px;height:44px;place-items:center;border-radius:12px}
+}
+@keyframes drawerIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.drawer,.drawer.on,.dash .menu,.drawer-scrim,.scrim{transition:none}.drawer.on .drawer-links li{animation:none}}
+a.btn,.drawer a{text-decoration:none}
