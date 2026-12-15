@@ -146,12 +146,12 @@ export const RowActions = ({ items = ['Edit', 'Delete'] }) => (
 )
 
 /* ---------- charts: plain SVG, scale to their box ---------- */
-export function Bars({ data, max, h = 200, labels, color = 'var(--teal)', money }) {
+export function Bars({ data, max, h = 200, labels, color = 'var(--teal)', money, hi }) {
   const m = max || Math.max(...data.map(d => (Array.isArray(d) ? Math.max(...d) : d)))
   return (
     <div className="bars" style={{ height: h }} role="img" aria-label={`Bar chart: ${labels.map((l, i) => `${l} ${data[i]}`).join(', ')}`}>
       {data.map((d, i) => (
-        <div className="bar-col" key={i}>
+        <div className={`bar-col ${i === hi ? 'hi' : ''}`} key={i}>
           <div className="bar-stack">
             {(Array.isArray(d) ? d : [d]).map((v, k) => <i key={k} style={{ height: `${(v / m) * 100}%`, background: Array.isArray(color) ? color[k] : color }} title={money ? '$' + v : v} />)}
           </div>

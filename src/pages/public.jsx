@@ -13,8 +13,8 @@ export function TrackProgress() {
       </div>
       <div className="weekly">
         <div className="top"><div><small>8 December 2025</small><h3>Weekly Progress</h3></div>
-          <div className="avs"><span><I.bell s={22} /></span><Photo src="c26bd936.webp" alt="Patient" round /></div></div>
-        <div className="bars-hi"><Bars data={[52, 78, 72, 96, 74, 47, 85]} max={100} h={260} labels={['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']} /></div>
+          <div className="avs"><span><I.bell s={22} /></span><Photo src="c26bd936-face.webp" alt="Patient" round /></div></div>
+        <div className="bars-hi"><Bars data={[52, 78, 72, 96, 74, 47, 85]} max={100} h={260} labels={['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']} hi={3} /></div>
       </div>
     </section>
   )
@@ -38,7 +38,10 @@ export function SupportShare() {
 const PLANS = [
   ['Basic', 100, 'Get Started'], ['Standard', 200, 'Get Started', true], ['Premium', 300, 'Get Started'],
 ]
-const FEATS = { Basic: ['AI chatbot, 50 messages a day', 'Mood & progress tracking', 'Self-help resources', 'Email support'], Standard: ['Unlimited AI conversations', 'Two therapist sessions a month', 'Goal planning & reports', 'Priority booking'], Premium: ['Everything in Standard', 'Four therapist sessions a month', 'Guardian & care-team sharing', '24/7 priority support'] }
+const FEATS = ['Lorem ipsum dolor sit, amet', 'Amet consectetur adipisicing elit.', 'Lorem ipsum dolor sit Sed, commodi!', 'Lorem ipsum dolor sit, amet'] // copy as in Figma
+// dot-spray vector on the featured card (seeded, so it renders the same every time)
+const SPRAY = (() => { let x = 7; const r = () => (x = (x * 9301 + 49297) % 233280) / 233280; return Array.from({ length: 420 }, () => { const a = r() * Math.PI * 2, d = Math.pow(r(), .6) * 70; return [90 + Math.cos(a) * d * 1.3, 60 + Math.sin(a) * d, .5 + r() * 1.6, 1 - d / 80] }) })()
+const Spray = () => <svg className="spray" viewBox="0 0 180 120" aria-hidden="true">{SPRAY.map(([cx, cy, rr, o], i) => <circle key={i} cx={cx} cy={cy} r={rr} fill={i % 3 ? '#ffffff' : '#cfe9e5'} opacity={Math.max(.15, o)} />)}</svg>
 export function Plans({ title = 'Select a Affordable Plans for You.' }) {
   const [annual, setAnnual] = useState(false)
   return (
@@ -49,9 +52,10 @@ export function Plans({ title = 'Select a Affordable Plans for You.' }) {
       <div className="plans">
         {PLANS.map(([n, p, cta, feat]) => (
           <article key={n} className={`plan ${feat ? 'feat' : ''}`}>
+            {feat && <Spray />}
             <h3>{n}</h3>
-            <div className="price">${annual ? p * 10 : p}<small style={{ fontSize: 15, fontWeight: 500 }}>{annual ? '/yr' : '/mo'}</small></div>
-            <ul>{FEATS[n].map(f => <li key={f}><I.check s={14} />{f}</li>)}</ul>
+            <div className="price">${annual ? p * 10 : p}</div>
+            <ul>{FEATS.map((f, i) => <li key={i}><span className="tick"><I.check s={10} /></span>{f}</li>)}</ul>
             <Link className={`btn ${feat ? '' : 'white'} sm`} to="/register">{cta}<I.arrow s={16} /></Link>
           </article>
         ))}
@@ -125,12 +129,12 @@ export function Counselor() {
         <h2 className="h2" style={{ color: 'var(--ink)', fontWeight: 600 }}>How it Works</h2><p className="eyebrow">Our Process</p>
         <div className="steps3">{how.map((t, i) => (
           <article key={t} style={{ textAlign: 'center' }}><div className="ic" style={{ width: 64, height: 64, borderRadius: '50%', background: 'var(--mint)', display: 'grid', placeItems: 'center', margin: '0 auto 14px', color: 'var(--teal)' }}><I.report s={26} /></div>
-            <h3>{t}</h3><p>The AI bot collects and analyzes patient reports, which may include textual descriptions of symptoms, feelings, and experiences provided by the patients.</p><span className="n">{i + 1}</span></article>))}</div>
+            <h3>{t}</h3><p>The AI bot collects and analyzes patient reports, which may include textual descriptions of symptoms, feelings, and experiences provided by the patients.</p></article>))}</div>
         <Link className="btn secondary sm" to="/register" style={{ marginTop: 26 }}>See Our Benefits</Link>
       </section>
       <section className="sec wrap" style={{ textAlign: 'center', paddingTop: 0 }}>
         <h2 className="h2" style={{ color: 'var(--ink)', fontWeight: 600 }}>Explore features designed exceptional care.</h2><p className="eyebrow">Our Unique Features</p>
-        <div className="steps3">{[['Risk Assessment', 'Employs algorithms to assess the risk levels associated with mental health issues, such as depression, anxiety, self-harm, or suicidal ideation.', '18cf50a7.webp', I.report], ['Emotion Recognition', 'Utilizes algorithms to recognize and interpret emotions expressed in user inputs, allowing for empathetic and contextually appropriate responses.', '268089bc.webp', I.benzi], ['24/7 Availability', 'Accessible round-the-clock, ensuring users can seek support and assistance anytime, especially during urgent situations or outside typical office hours.', '18cf50a7.webp', I.cal]].map(([t, d, bg, Ic], i) => (
+        <div className="steps3">{[['Risk Assessment', 'Employs algorithms to assess the risk levels associated with mental health issues, such as depression, anxiety, self-harm, or suicidal ideation.', '268089bc.webp', I.report], ['Emotion Recognition', 'Utilizes algorithms to recognize and interpret emotions expressed in user inputs, allowing for empathetic and contextually appropriate responses.', '268089bc.webp', I.benzi], ['24/7 Availability', 'Accessible round-the-clock, ensuring users can seek support and assistance anytime, especially during urgent situations or outside typical office hours.', '268089bc.webp', I.cal]].map(([t, d, bg, Ic], i) => (
           <article key={t} style={{ background: 'none', boxShadow: 'none', textAlign: 'center' }}>
             <div style={{ position: 'relative', width: 150, height: 128, margin: '0 auto 12px', display: 'grid', placeItems: 'center' }}><Photo src={bg} className="blob" /><span style={{ position: 'absolute', color: 'var(--teal)' }}><Ic s={38} /></span><b style={{ position: 'absolute', top: -6, right: 6, width: 30, height: 30, borderRadius: '50%', background: '#fff', display: 'grid', placeItems: 'center', boxShadow: '0 2px 8px rgba(0,0,0,.1)' }}>{i + 1}</b></div>
             <h3>{t}</h3><p>{d}</p></article>))}</div>
@@ -152,18 +156,21 @@ export function Counselor() {
   )
 }
 
-const RES = [
-  ['12 January 25', 'Managing Anxiety and Stress', '6b3d8e32.webp'], ['23 January 25', 'Building Resilience and Coping Skills', null], ['12 January 25', 'Improving Communication and Relationships', '8692e747.webp'],
-  ['09 January 25', 'Setting and Achieving Goals', '408d9e5e.webp'], ['12 February 25', 'Understanding Your Thoughts and Feelings', '6b3d8e32.webp'], ['15 February 25', 'Practicing Self-Care and Wellness', '5e42cc33.webp'],
+// Figma layout: three staggered columns, image cards with a date chip and a title bar
+const RES_COLS = [
+  [['12 January 25', 'Managing Anxiety and Stress', '6b3d8e32.webp'], ['09 January 25', 'Setting and Achieving Goals', '408d9e5e.webp']],
+  [['23 January 25', 'Building Resilience and Coping Skills', null], ['12 February 25', 'Managing Anxiety and Stress', '6b3d8e32.webp']],
+  [['12 January 25', 'Improving Communication and Relationships', '8692e747.webp'], ['15 February 25', 'Practicing Self-Care and Wellness', '5e42cc33.webp']],
 ]
+const ResCard = ([d, t, img]) => img
+  ? <a className="rcard" href="#/register" key={t + d}><Photo src={img} alt="" /><time>{d}</time><b>{t}</b></a>
+  : <article className="rcard text" key={t + d}><time>{d}</time><h3>{t}</h3><p>Discover practical tools and exercises to enhance resilience and cope with stress, anxiety, and life's challenges. Explore relaxation techniques, mindfulness practices, and stress management strategies.</p></article>
 export function Resources() {
   const [more, setMore] = useState(false)
   return (
     <section className="sec wrap" style={{ textAlign: 'center' }}>
       <h2 className="h2" style={{ color: 'var(--ink)', fontWeight: 600 }}>Empower Yourself with Practical Strategies &amp; Support</h2><p className="eyebrow">Self-Help Resources</p>
-      <div className="res" style={{ textAlign: 'left' }}>{(more ? [...RES, ...RES.slice(0, 3)] : RES).map(([d, t, img], k) => img
-        ? <article key={k}><Photo src={img} alt="" /><div className="in"><time>{d}</time><h3>{t}</h3><p>Practical tools and short exercises you can try today, written with our clinicians.</p><Link to="/register" className="btn secondary sm">Read more</Link></div></article>
-        : <article key={k} style={{ background: 'var(--teal)', color: '#fff', padding: 26, display: 'flex', flexDirection: 'column', gap: 10 }}><time style={{ color: '#cfe6e2' }}>{d}</time><h3 style={{ margin: 0, fontSize: 22 }}>{t}</h3><p style={{ color: '#d5e6e2', margin: 0, lineHeight: 1.6 }}>Discover practical tools and exercises to enhance resilience and cope with stress, anxiety, and life's challenges. Explore relaxation techniques, mindfulness practices, and stress management strategies.</p></article>)}</div>
+      <div className="rgrid">{RES_COLS.map((col, i) => <div key={i} className="rcol">{(more ? [...col, ...col] : col).map(ResCard)}</div>)}</div>
       {!more && <button type="button" className="btn primary sm" style={{ marginTop: 28 }} onClick={() => setMore(true)}>See More</button>}
     </section>
   )

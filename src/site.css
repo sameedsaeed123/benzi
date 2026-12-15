@@ -346,3 +346,44 @@ tbody tr:hover td{background:#fbf9f6}
 .compose .plain.on{background:var(--mint);color:var(--teal)}
 .hist-btn{display:none;margin:12px 16px 0;align-self:flex-start}
 @media (max-width:860px){.hist-btn{display:inline-flex}.chat-wrap.side-open .side{display:flex;min-height:0}}
+/* full-bleed hero under the glass nav, as in Figma */
+main.home{padding:0 0 72px}
+.hero{max-width:none;margin:-96px 0 0;padding:0}
+.hero .photo{height:clamp(360px,56vw,820px);border-radius:0;box-shadow:none}
+.hero .photo img{object-position:center 30%}
+.weekly .avs .photo{overflow:hidden;padding:0}
+@media (max-width:860px){.hero{margin-top:-80px}.hero .photo{height:clamp(320px,90vw,520px)}}
+/* subscription cards, as in Figma */
+.plans{max-width:900px;gap:clamp(20px,5vw,56px);align-items:end}
+.plan{position:relative;overflow:visible;background:#2f6f67;border-radius:16px;padding:16px 10px 26px;min-height:420px;box-shadow:0 10px 24px rgba(0,0,0,.18)}
+.plan.feat{min-height:480px;background:#2f6f67;transform:translateY(-12px)}
+.plan h3{position:relative;z-index:1;font-size:clamp(24px,2.6vw,28px);margin:0 4px;padding:0 0 6px;border-bottom:2px solid rgba(255,255,255,.35)}
+.plan.feat h3{font-size:clamp(26px,3vw,32px)}
+.plan .price{font-size:clamp(26px,3vw,30px);margin:14px 0 20px}.plan.feat .price{font-size:clamp(28px,3.4vw,34px)}
+.plan ul{padding:0 6px;gap:14px;font-size:13px;font-weight:600}
+.plan .tick{flex:none;width:15px;height:15px;border:1.5px solid currentColor;border-radius:50%;display:grid;place-items:center}
+.plan .btn{width:78%;border-radius:6px;padding:9px 14px;font-size:14px}
+.plan .btn.white{background:#fff;color:var(--teal)}
+.plan.feat .btn{background:linear-gradient(90deg,#17615b,#2ec4b6);color:#fff}
+.spray{position:absolute;top:-40px;right:-60px;width:190px;height:130px;pointer-events:none;z-index:0}
+@media (max-width:1000px){.plan.feat{transform:none}.spray{right:-10px}}
+.plans{max-width:1080px;grid-template-columns:repeat(3,minmax(0,300px));justify-content:center}
+.plan ul{font-size:14px}
+.toggle2{padding:6px;border-radius:12px}.toggle2 button{font:500 clamp(18px,2.2vw,26px) var(--body);padding:10px clamp(22px,3vw,36px);min-width:130px}
+@media (max-width:1000px){.plans{grid-template-columns:minmax(0,380px)}}
+/* counselor: plain process steps + white blobs, as in Figma */
+.steps3 article{background:none;box-shadow:none;border:0}
+.blob{filter:drop-shadow(0 10px 18px rgba(23,97,91,.16))}
+/* resources: staggered columns */
+.rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:28px;text-align:left;align-items:start}
+.rcol{display:grid;gap:22px}.rcol:nth-child(2){margin-top:48px}
+.rcard{position:relative;display:block;border-radius:14px;overflow:hidden;border:5px solid #fff;box-shadow:0 10px 26px rgba(0,0,0,.12);text-decoration:none;color:var(--ink)}
+.rcard .photo{aspect-ratio:1/1;border-radius:0}
+.rcard time{position:absolute;top:12px;left:12px;background:rgba(40,40,40,.75);color:#fff;font-size:12px;padding:4px 10px;border-radius:999px}
+.rcard b{position:absolute;left:10px;right:10px;bottom:12px;background:rgba(255,255,255,.92);border-radius:8px;padding:9px 12px;font-size:14px;border-bottom:3px solid var(--teal);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rcard:hover .photo img{transform:scale(1.04)}.rcard .photo img{transition:transform .5s var(--ease)}
+.rcard.text{background:var(--teal);color:#fff;padding:26px;display:flex;flex-direction:column;gap:12px;aspect-ratio:auto;min-height:300px}
+.rcard.text time{position:static;align-self:flex-start;background:none;padding:0;color:#cfe6e2}
+.rcard.text h3{margin:0;font-size:20px}.rcard.text p{margin:0;color:#d5e6e2;line-height:1.6;font-size:14px}
+@media (max-width:900px){.rgrid{grid-template-columns:1fr 1fr}.rcol:nth-child(2){margin-top:0}}
+@media (max-width:560px){.rgrid{grid-template-columns:1fr}}
