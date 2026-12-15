@@ -28,7 +28,7 @@ export default function App() {
   return (
     <>
       <Header path={path} />
-      {Page ? <Dash role={role} path={path} wide={sub === '/doctors' && role === 'patient'}><Page /></Dash>
+      {Page ? <Dash role={role} path={path} title={role === 'admin' && sub ? false : undefined} wide={sub === '/doctors' && role === 'patient'}><Page /></Dash>
         : Pub_ === Onboarding ? <Onboarding /> : Pub_ ? <main className={path === '/' ? 'home' : 'pub'}><Pub_ /></main>
           : <main className="sec wrap" style={{ textAlign: 'center' }}><h1 className="h2">Page not found</h1><p><a href="#/">Back to home</a></p></main>}
       <Footer />

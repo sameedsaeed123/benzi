@@ -69,13 +69,14 @@ export function Dash({ role, path, title, children, wide }) {
   return (
     <div className="dash-page">
       <div className="dash-top">
-        <h1 className="welcome">{title || `Welcome ${user.name}!`}</h1>
+        {title !== false && <h1 className="welcome">{title || `Welcome ${user.name}!`}</h1>}
         <button type="button" className="btn secondary dash-burger" aria-expanded={open} aria-controls="dash-menu" onClick={() => setOpen(!open)}><I.menu s={18} />Menu</button>
       </div>
       <div className={`dash ${wide ? 'wide' : ''}`}>
         <div className="dash-main">{children}</div>
         <nav id="dash-menu" className={`menu ${open ? 'open' : ''}`} aria-label={`${role} menu`}>
           <button type="button" className="toggle" aria-label="Close menu" onClick={() => setOpen(false)}><I.close s={20} /></button>
+          {role === 'admin' && <div className="menu-me"><span>B</span>Benzi Admin</div>}
           {items.map(([l, to, Ic]) => {
             const href = base + to
             const cur = path === href || (to && path.startsWith(href + '/'))

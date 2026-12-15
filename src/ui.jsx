@@ -146,13 +146,13 @@ export const RowActions = ({ items = ['Edit', 'Delete'] }) => (
 )
 
 /* ---------- charts: plain SVG, scale to their box ---------- */
-export function Bars({ data, max, h = 200, labels, color = 'var(--teal)', money, hi }) {
-  const m = max || Math.max(...data.map(d => (Array.isArray(d) ? Math.max(...d) : d)))
+export function Bars({ data, max, h = 200, labels, color = 'var(--teal)', money, hi, stack, tag }) {
+  const m = max || Math.max(...data.map(d => (Array.isArray(d) ? (stack ? d.reduce((a, b) => a + b, 0) : Math.max(...d)) : d)))
   return (
     <div className="bars" style={{ height: h }} role="img" aria-label={`Bar chart: ${labels.map((l, i) => `${l} ${data[i]}`).join(', ')}`}>
       {data.map((d, i) => (
         <div className={`bar-col ${i === hi ? 'hi' : ''}`} key={i}>
-          <div className="bar-stack">
+          <div className={`bar-stack ${stack ? 'stacked' : ''}`}>{tag && tag[0] === i && <em className="bar-tag">{tag[1]}</em>}
             {(Array.isArray(d) ? d : [d]).map((v, k) => <i key={k} style={{ height: `${(v / m) * 100}%`, background: Array.isArray(color) ? color[k] : color }} title={money ? '$' + v : v} />)}
           </div>
           <span>{labels[i]}</span>
@@ -161,6 +161,19 @@ export function Bars({ data, max, h = 200, labels, color = 'var(--teal)', money,
     </div>
   )
 }
+// Catmull-Rom to cubic bezier: smooth curves like the Figma charts
+const smooth = p => p.map(([x, y], i) => { if (!i) return `M${x},${y}`; const [a, b] = p[i - 2] || p[i - 1], [c, d] = p[i - 1], [g, h] = p[i + 1] || [x, y]; return `C${c + (x - a) / 6},${d + (y - b) / 6} ${x - (g - c) / 6},${y - (h - d) / 6} ${x},${y}` }).join(' ')
+export function Gauge({ value, max = 25, children }) {
+  const pct = Math.min(1, value / max), r = 80, c = Math.PI * r
+  return (
+    <div className="gauge" role="img" aria-label={`Score ${value}`}>
+      <svg viewBox="0 0 200 115"><path d="M20 100a80 80 0 0 1 160 0" fill="none" stroke="#e3e8e5" strokeWidth="16" strokeLinecap="round" /><path d="M20 100a80 80 0 0 1 160 0" fill="none" stroke="var(--teal)" strokeWidth="16" strokeLinecap="round" strokeDasharray={`${pct * c} ${c}`} /><circle cx={100 - 80 * Math.cos(Math.PI * pct)} cy={100 - 80 * Math.sin(Math.PI * pct)} r="9" fill="#fff" stroke="var(--teal)" strokeWidth="4" /></svg>
+      <b>{children}</b>
+    </div>
+  )
+}
+const face = mouth => p => <svg width={p.s || 40} height={p.s || 40} viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="20" cy="20" r="17" /><circle cx="14" cy="16" r="1.6" fill="currentColor" /><circle cx="26" cy="16" r="1.6" fill="currentColor" />{mouth}</svg>
+export const FACES = { Happy: face(<path d="M12 23c2 5 14 5 16 0" />), Good: face(<path d="M13 24c2 3 12 3 14 0" />), Normal: face(<path d="M13 25h14" />), Bad: face(<path d="M13 27c2-3 12-3 14 0" />), Awful: face(<><path d="M13 28c2-4 12-4 14 0" /><path d="m11 12 5 2M29 12l-5 2" /></>) }
 export function Line({ series, labels, h = 220, colors = ['var(--teal)', '#e8a33d', '#d9534f'] }) {
   const W = 600, H = 200, all = series.flat(), max = Math.max(...all) * 1.1
   const pt = (v, i, n) => `${(i / (n - 1)) * W},${H - (v / max) * H}`
@@ -168,7 +181,7 @@ export function Line({ series, labels, h = 220, colors = ['var(--teal)', '#e8a33
     <div className="line" style={{ height: h }}>
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label="Trend chart">
         {[0.25, 0.5, 0.75].map(g => <line key={g} x1="0" x2={W} y1={H * g} y2={H * g} stroke="#e7e2da" strokeDasharray="4 6" />)}
-        {series.map((s, k) => <polyline key={k} points={s.map((v, i) => pt(v, i, s.length)).join(' ')} fill="none" stroke={colors[k]} strokeWidth="3" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />)}
+        {series.map((s, k) => <path key={k} d={smooth(s.map((v, i) => pt(v, i, s.length).split(',').map(Number)))} fill="none" stroke={colors[k]} strokeWidth="3" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeDasharray={k ? '7 7' : undefined} />)}
       </svg>
       <div className="axis">{labels.map(l => <span key={l}>{l}</span>)}</div>
     </div>

@@ -1,16 +1,16 @@
 import { useState } from 'react'
-import { I, Card, Tabs, Badge, Bars, Line, Ring, Donut, Table, Pager, Photo, Field, getUser, Link } from '../ui.jsx'
+import { I, Card, Tabs, Badge, Bars, Line, Ring, Donut, Gauge, FACES, Table, Pager, Photo, Field, getUser, Link } from '../ui.jsx'
 import { Chat } from '../onboarding.jsx'
 
 export const MONTHS = ['DEC', 'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV']
-const MOODS = [['Happy', '😄'], ['Good', '🙂'], ['Normal', '😐'], ['Bad', '🙁'], ['Awful', '😣']]
+const MOODS = ['Happy', 'Good', 'Normal', 'Bad', 'Awful']
 export function Moods({ label = 'How are you feeling?', onSubmit }) {
   const [m, setM] = useState('')
   const [done, setDone] = useState(false)
   return (
     <div>
       <p style={{ margin: '0 0 12px', fontWeight: 600 }}>{label}</p>
-      <div className="moods" role="group" aria-label={label}>{MOODS.map(([l, e]) => <button key={l} type="button" aria-pressed={m === l} onClick={() => { setM(l); setDone(false) }}><span className="face" aria-hidden="true">{e}</span>{l}</button>)}</div>
+      <div className="moods" role="group" aria-label={label}>{MOODS.map(l => { const F = FACES[l]; return <button key={l} type="button" aria-pressed={m === l} onClick={() => { setM(l); setDone(false) }}><span className="face"><F s={44} /></span>{l}</button> })}</div>
       {done ? <p role="status" className="badge completed" style={{ marginTop: 12 }}>Logged: {m}. Nice work checking in.</p>
         : <button type="button" className="btn primary sm" style={{ marginTop: 12 }} disabled={!m} onClick={() => { setDone(true); onSubmit?.(m) }}>Submit</button>}
     </div>
@@ -34,7 +34,7 @@ export function Dashboard() {
     <>
       <div className="g3 p-top">
         <Card title={<span><small className="muted stat-k">Statistics</small>Task score</span>}>
-          <div style={{ display: 'grid', placeItems: 'center', gap: 6 }}><Ring value={score * 4} size={150}><span style={{ fontSize: 40 }}>{score}</span></Ring><small className="muted">Your Total score is</small><small className="muted">Updated 15 Dec, 2026</small></div>
+          <div style={{ display: 'grid', placeItems: 'center', gap: 6 }}><Gauge value={score}>{score}</Gauge><small className="muted">Your Total score is</small><small className="muted">Updated 15 Dec, 2026</small></div>
         </Card>
         <Card title="Track Your Mood" className="span2"><p className="muted" style={{ margin: '-6px 0 14px' }}>Complete Today’s log!</p><Moods onSubmit={() => setScore(s => s + 1)} /></Card>
       </div>
@@ -50,7 +50,7 @@ export function Dashboard() {
           </div>
         </Card>
         <Card title={<span><small className="muted stat-k">Statistics</small>Task Progress</span>} className="span2">
-          <Bars data={[[12, 8], [8, 12], [15, 5], [17, 3], [13, 7], [10, 10], [6, 14]]} max={20} h={220} labels={['Mon', 'Tue', 'Wed', 'Thur', 'Fri', 'Sat', 'Sun']} color={['var(--teal)', '#cfdcd9']} />
+          <Bars data={[[12, 8], [8, 12], [15, 5], [17, 3], [13, 7], [10, 10], [6, 14]]} max={20} h={220} stack tag={[3, 'High']} labels={['Mon', 'Tue', 'Wed', 'Thur', 'Fri', 'Sat', 'Sun']} color={['var(--teal)', '#cfdcd9']} />
         </Card>
       </div>
       <OverallReport />
@@ -75,7 +75,7 @@ export function Goals() {
       <div className="g2">
         <Card title={<span><small className="muted stat-k">Community</small>Reviews</span>}>
           <div className="meter" style={{ height: 22, display: 'flex', gap: 4, background: 'none' }}><i style={{ width: '14%', background: '#9cc7c1' }} /><i style={{ width: '22%', background: '#4d9a91' }} /><i style={{ width: '64%' }} /></div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 16, flexWrap: 'wrap', gap: 10 }}>{[['Negative', '16', '🙁'], ['Neutral', '45', '😐'], ['Positive', '2,113', '🙂']].map(([l, n, e]) => <div key={l} className="stat"><small>{l}</small><b style={{ fontSize: 22 }}>{e} {n}</b></div>)}</div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 16, flexWrap: 'wrap', gap: 10 }}>{[['Negative', '16', 'Bad'], ['Neutral', '45', 'Normal'], ['Positive', '2,113', 'Good']].map(([l, n, f]) => { const F = FACES[f]; return <div key={l} className="stat"><small>{l}</small><b style={{ fontSize: 22, display: 'flex', gap: 6, alignItems: 'center' }}><F s={22} /> {n}</b></div> })}</div>
         </Card>
         <Card title="Current Status"><p className="muted" style={{ marginTop: -8 }}>Understanding your current status helps us provide tailored support. How would you describe your current condition of the selected options?</p>
           {[['Improve Stress Management', 32], ['Improve Communication Skills', 50]].map(([l, v]) => <Slider key={l} label={l} init={v} />)}
